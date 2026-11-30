@@ -32,6 +32,16 @@ function svg(paths) {
 }
 // Icons from Lucide (lucide.dev, ISC license).
 const ICON = {
+  down: "<path d=\"m6 9 6 6 6-6\" />",
+  train: "<path d=\"M8 3.1V7a4 4 0 0 0 8 0V3.1\" /> <path d=\"m9 15-1-1\" /> <path d=\"m15 15 1-1\" /> <path d=\"M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z\" /> <path d=\"m8 19-2 3\" /> <path d=\"m16 19 2 3\" />",
+  bell: "<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /> <path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" />",
+  heart: "<path d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\" />",
+  search: "<circle cx=\"11\" cy=\"11\" r=\"8\" /> <path d=\"m21 21-4.3-4.3\" />",
+  arrow: "<path d=\"M5 12h14\" /> <path d=\"m12 5 7 7-7 7\" />",
+  landmark: "<line x1=\"3\" x2=\"21\" y1=\"22\" y2=\"22\" /> <line x1=\"6\" x2=\"6\" y1=\"18\" y2=\"11\" /> <line x1=\"10\" x2=\"10\" y1=\"18\" y2=\"11\" /> <line x1=\"14\" x2=\"14\" y1=\"18\" y2=\"11\" /> <line x1=\"18\" x2=\"18\" y1=\"18\" y2=\"11\" /> <polygon points=\"12 2 20 7 4 7\" />",
+  palm: "<path d=\"M13 8c0-2.76-2.46-5-5.5-5S2 5.24 2 8h2l1-1 1 1h4\" /> <path d=\"M13 7.14A5.82 5.82 0 0 1 16.5 6c3.04 0 5.5 2.24 5.5 5h-3l-1-1-1 1h-3\" /> <path d=\"M5.89 9.71c-2.15 2.15-2.3 5.47-.35 7.43l4.24-4.25.7-.7.71-.71 2.12-2.12c-1.95-1.96-5.27-1.8-7.42.35\" /> <path d=\"M11 15.5c.5 2.5-.17 4.5-1 6.5h4c2-5.5-.5-12-1-14\" />",
+  paw: "<circle cx=\"11\" cy=\"4\" r=\"2\" /> <circle cx=\"18\" cy=\"8\" r=\"2\" /> <circle cx=\"20\" cy=\"16\" r=\"2\" /> <path d=\"M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z\" />",
+  sunrise: "<path d=\"M12 2v8\" /> <path d=\"m4.93 10.93 1.41 1.41\" /> <path d=\"M2 18h2\" /> <path d=\"M20 18h2\" /> <path d=\"m19.07 10.93-1.41 1.41\" /> <path d=\"M22 22H2\" /> <path d=\"m8 6 4-4 4 4\" /> <path d=\"M16 18a4 4 0 0 0-8 0\" />",
   cal: "<path d=\"M8 2v4\" /> <path d=\"M16 2v4\" /> <rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" /> <path d=\"M3 10h18\" /> <path d=\"M8 14h.01\" /> <path d=\"M12 14h.01\" /> <path d=\"M16 14h.01\" /> <path d=\"M8 18h.01\" /> <path d=\"M12 18h.01\" /> <path d=\"M16 18h.01\" />",
   info: "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 16v-4\" /> <path d=\"M12 8h.01\" />",
   card: "<rect width=\"20\" height=\"14\" x=\"2\" y=\"5\" rx=\"2\" /> <line x1=\"2\" x2=\"22\" y1=\"10\" y2=\"10\" />",
@@ -416,11 +426,12 @@ function viewTrip(t) {
         h('div', { class: 'shade' }),
         h('img', { class: 'hero-mark', src: img('mark-gold'), alt: BRAND.name }),
         backHome ? h('a', { class: 'round-back', href: '#/', 'aria-label': 'Back to home' }, svg(ICON.back)) : null,
-        h('div', { class: 'hero-text' },
+        bellButton(viewingSample ? base + '/updates' : '#/updates'),
+        h('div', { class: 'hero-text glass' },
           proposal ? h('p', { class: 'hero-hi' }, 'Your proposal') : t.client_name ? h('p', { class: 'hero-hi' }, 'Hi ' + t.client_name) : null,
           h('h1', { class: 'hero-title' }, t.title || 'Your trip'),
-          t.dates_text ? h('p', { class: 'hero-meta' }, t.dates_text) : null,
-          proposal ? h('span', { class: 'pill' }, 'Ready to review') : cd ? h('span', { class: 'pill' }, cd) : null)),
+          h('p', { class: 'hero-meta' }, t.dates_text ? h('span', { class: 'gchip glassy' }, svg(ICON.cal), t.dates_text) : null, proposal ? h('span', { class: 'pill' }, 'Ready to review') : cd ? h('span', { class: 'pill' }, cd) : null),
+          cities.length > 1 ? thumbs(cities.map(c => ({ href: base + '/day/' + (days.findIndex(d => (d.city || '').trim() === c) + 1), image: placeImage(t, c), label: c, caption: c })), 'Your places') : null)),
       h('div', { class: 'pad' },
         days.length ? h('div', { class: 'stats' },
           h('div', { class: 'stat' }, h('strong', {}, String(days.length)), h('span', {}, 'Days')),
@@ -432,45 +443,18 @@ function viewTrip(t) {
         !proposal && state === 'after' ? reviewCard(t, base) : null,
 
         (tours.length || stays.length) ? h('div', { class: 'quick' },
-          tours.length ? h('button', { class: 'quick-btn', type: 'button', onclick: () => document.getElementById('sec-tours').scrollIntoView({ behavior: 'smooth', block: 'start' }) }, svg(ICON.ticket), h('span', {}, h('strong', {}, String(tours.length)), ' Tours')) : null,
-          stays.length ? h('button', { class: 'quick-btn', type: 'button', onclick: () => document.getElementById('sec-hotels').scrollIntoView({ behavior: 'smooth', block: 'start' }) }, svg(ICON.bed), h('span', {}, h('strong', {}, String(stays.length)), ' Hotels')) : null,
+          tours.length ? h('button', { class: 'quick-btn', type: 'button', onclick: () => openFold('sec-tours') }, svg(ICON.ticket), h('span', {}, h('strong', {}, String(tours.length)), ' Tours')) : null,
+          stays.length ? h('button', { class: 'quick-btn', type: 'button', onclick: () => openFold('sec-hotels') }, svg(ICON.bed), h('span', {}, h('strong', {}, String(stays.length)), ' Hotels')) : null,
           h('a', { class: 'quick-btn', href: base + '/info' }, svg(ICON.plane), h('span', {}, 'Flights'))) : null,
 
-        cities.length ? h('section', { class: 'block' },
-          h('h2', { class: 'section-title' }, 'Your places'),
-          h('div', { class: 'places' }, cities.map(c => {
-            const first = days.findIndex(d => (d.city || '').trim() === c);
-            const n = nightsIn(c) - (days.length && (days[lastIdx].city || '').trim() === c ? 1 : 0);
-            return h('a', { class: 'place', href: base + '/day/' + (first + 1) },
-              photo(placeImage(t, c), c, 'fill'),
-              h('div', { class: 'shade' }),
-              h('span', { class: 'place-text' }, h('strong', {}, c), n > 0 ? h('span', {}, n + (n === 1 ? ' night' : ' nights')) : null));
-          }))) : null,
+        calendarButton(t),
 
         h('section', { class: 'block' },
           h('h2', { class: 'section-title' }, 'Day by day'),
-          days.length ? h('p', { class: 'hint tap-hint' }, svg(ICON.hand || ICON.chev), 'Tap a day to see times, hotel and details') : null,
-          days.length
-            ? groups.map(g => h('div', { class: 'group' },
-                g.city ? h('p', { class: 'group-city' }, g.city) : null,
-                h('div', { class: 'days timeline' }, g.items.map(i => {
-                  const d = days[i]; const dd = dayDate(t, i);
-                  const st = dayStatus(t, i);
-                  const plans = (Array.isArray(d.schedule) ? d.schedule : []).filter(x => x && x.title);
-                  const nTours = plans.filter(x => x.tour).length;
-                  return h('a', { class: 'day-row day-card ' + st, href: base + '/day/' + (i + 1), 'aria-current': st === 'today' ? 'date' : null, 'aria-label': 'Day ' + (i + 1) + ': ' + (d.title || '') + '. Open full day' },
-                    h('span', { class: 'day-num' }, st === 'done' ? svg(ICON.check) : String(i + 1)),
-                    h('span', { class: 'day-text' },
-                      dd ? h('span', { class: 'day-date' }, fmtDay(dd), st === 'today' ? h('em', { class: 'tag today-tag' }, 'Today') : null, st === 'done' ? h('span', { class: 'sr-only' }, ' (completed)') : null) : null,
-                      h('span', { class: 'day-title' }, d.title || 'Day ' + (i + 1)),
-                      (d.stay && d.stay !== 'Home') ? h('span', { class: 'day-stay' }, svg(ICON.bed), d.stay) : null,
-                      plans.length ? h('span', { class: 'day-plans' }, svg(ICON.clock), plans.length + (plans.length === 1 ? ' plan' : ' plans') + (nTours ? ' · ' + nTours + (nTours === 1 ? ' tour' : ' tours') : '')) : null),
-                    h('span', { class: 'day-go' }, svg(ICON.chev)));
-                }))))
+          days.length ? tripDayList(t, base, cities)
             : h('p', { class: 'muted' }, 'Your day-by-day plan will appear here soon.')),
 
-        tours.length ? h('section', { class: 'block', id: 'sec-tours' },
-          h('h2', { class: 'section-title' }, 'Your tours & experiences'),
+        tours.length ? foldSection('sec-tours', 'Tours & experiences', tours.length + (tours.length === 1 ? ' tour' : ' tours'),
           h('div', { class: 'list-card' }, tours.map(x => {
             const dd = dayDate(t, x.i);
             return h('a', { class: 'list-item', href: base + '/day/' + (x.i + 1) },
@@ -482,8 +466,7 @@ function viewTrip(t) {
               h('span', { class: 'chev' }, svg(ICON.chev)));
           }))) : null,
 
-        stays.length ? h('section', { class: 'block', id: 'sec-hotels' },
-          h('h2', { class: 'section-title' }, 'Your hotels'),
+        stays.length ? foldSection('sec-hotels', 'Hotels', stays.length + (stays.length === 1 ? ' hotel' : ' hotels'),
           h('div', { class: 'list-card' }, stays.map(st => {
             const a = dayDate(t, st.start), b = dayDate(t, st.end + 1);
             const n = st.end - st.start + 1;
@@ -508,6 +491,82 @@ function viewTrip(t) {
     nav(t.id, 'itin'));
 }
 
+
+// ---------- Shorter trip page: one calendar button, folding cities and sections ----------
+function calendarButton(t) {
+  if (!parseDate(t.start_date) || !(t.days || []).length) return null;
+  const n = t.days.length;
+  const done = h('span', { class: 'cal-done', 'aria-live': 'polite' });
+  const b = h('button', { type: 'button', class: 'cal-btn', onclick: () => {
+    addTripToCalendar(t);
+    b.classList.add('added'); done.textContent = 'Check your calendar app to add all ' + n + ' days.';
+    try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
+  } },
+    h('span', { class: 'cal-btn-icon' }, svg(ICON.cal), h('span', { class: 'cal-btn-check' }, svg(ICON.check))),
+    h('span', { class: 'day-text' }, h('span', { class: 'day-title' }, 'Add my trip to my calendar'), h('span', { class: 'muted small' }, 'All ' + n + ' days, with tours and transfers, in one tap')),
+    h('span', { class: 'chev' }, svg(ICON.chev)));
+  return h('div', { class: 'cal-btn-wrap' }, b, done);
+}
+function foldToggle(head, body, wrap) {
+  const open = body.hidden; body.hidden = !open;
+  head.setAttribute('aria-expanded', String(open)); wrap.classList.toggle('open', open);
+}
+function foldSection(id, title, count, content) {
+  const body = h('div', { class: 'fold-body', hidden: true }, content);
+  const wrap = h('section', { class: 'block fold', id });
+  const head = h('button', { type: 'button', class: 'fold-head', 'aria-expanded': 'false', onclick: () => foldToggle(head, body, wrap) },
+    h('span', { class: 'section-title', style: 'margin:0' }, title), h('span', { class: 'fold-count' }, count), h('span', { class: 'fold-chev' }, svg(ICON.down)));
+  wrap.append(head, body);
+  return wrap;
+}
+function openFold(id) {
+  const wrap = document.getElementById(id); if (!wrap) return;
+  const head = wrap.querySelector('.fold-head'), body = wrap.querySelector('.fold-body');
+  if (body.hidden) foldToggle(head, body, wrap);
+  wrap.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' });
+}
+// Day by day as a short list: date block, title, city and hotel, an icon for the day's main plan.
+function dayIcon(d) {
+  const txt = (Array.isArray(d.schedule) ? d.schedule : []).map(x => x ? (x.title || '') + ' ' + (x.note || '') : '').join(' ').toLowerCase() + ' ' + (d.title || '').toLowerCase();
+  if (/flight|airport|fly /.test(txt)) return ['plane', 'Flight'];
+  if (/train|rail/.test(txt)) return ['train', 'Train'];
+  if ((d.schedule || []).some(x => x && x.tour)) return ['ticket', 'Tour'];
+  if (d.stay && d.stay !== 'Home') return ['bed', 'Hotel'];
+  return ['cal', 'Plan'];
+}
+function tripDayList(t, base, cities) {
+  const days = t.days;
+  let city = '';
+  const list = h('div', { class: 'dl' });
+  const draw = () => {
+    list.replaceChildren(...days.map((d, i) => ({ d, i })).filter(x => !city || (x.d.city || '').trim() === city).map(({ d, i }, k) => {
+      const dd = dayDate(t, i); const st = dayStatus(t, i);
+      const [icon, kind] = dayIcon(d);
+      const plans = (Array.isArray(d.schedule) ? d.schedule : []).filter(x => x && x.title).length;
+      const label = st === 'done' ? 'Done' : st === 'today' ? 'Today' : plans ? plans + (plans === 1 ? ' plan' : ' plans') : 'Free time';
+      const sub = [d.city, d.stay && d.stay !== 'Home' ? d.stay : ''].filter(Boolean).join(' · ');
+      return h('a', { class: 'dl-row ' + st, href: base + '/day/' + (i + 1), style: 'animation-delay:' + Math.min(k, 12) * 40 + 'ms', 'aria-current': st === 'today' ? 'date' : null, 'aria-label': 'Day ' + (i + 1) + ': ' + (d.title || '') + '. ' + label + '. Open full day' },
+        dd ? h('span', { class: 'dl-date', 'aria-hidden': 'true' },
+          h('span', {}, dd.toLocaleDateString(undefined, { weekday: 'short' })),
+          h('strong', {}, String(dd.getDate())),
+          h('span', {}, dd.toLocaleDateString(undefined, { month: 'short' })))
+          : h('span', { class: 'dl-date', 'aria-hidden': 'true' }, h('span', {}, 'Day'), h('strong', {}, String(i + 1)), h('span', {}, '')),
+        h('span', { class: 'dl-text' },
+          h('span', { class: 'dl-day' }, 'Day ' + (i + 1)),
+          h('span', { class: 'dl-title' }, d.title || 'Day ' + (i + 1)),
+          sub ? h('span', { class: 'dl-sub' }, sub) : null),
+        h('span', { class: 'dl-side' },
+          h('span', { class: 'dl-icon', title: kind }, svg(ICON[icon])),
+          h('span', { class: 'dl-status ' + st }, label)));
+    }));
+  };
+  draw();
+  if (cities.length < 2) return list;
+  const chips = h('div', { class: 'chips dl-chips', role: 'tablist', 'aria-label': 'Filter by city' });
+  const drawChips = () => chips.replaceChildren(...['', ...cities].map(c => h('button', { type: 'button', class: 'chip', role: 'tab', 'aria-selected': c === city ? 'true' : 'false', onclick: () => { city = c; drawChips(); draw(); } }, c || 'All days')));
+  drawChips();
+  return h('div', {}, chips, list);
+}
 
 // Consecutive nights at the same hotel become one stay.
 function hotelStays(t) {
@@ -537,16 +596,78 @@ function journeysGrid() {
       h('span', { class: 'journey-text' }, h('span', {}, j.meta), h('strong', {}, j.title)))));
 }
 
+// ---------- Explore look: search, categories, saved journeys, glass panels ----------
+const SAVED_KEY = 'elt_saved_journeys';
+function savedSet() { try { return new Set(JSON.parse(localStorage.getItem(SAVED_KEY) || '[]')); } catch (e) { return new Set(); } }
+function toggleSaved(slug) {
+  const s = savedSet(); if (s.has(slug)) s.delete(slug); else s.add(slug);
+  try { localStorage.setItem(SAVED_KEY, JSON.stringify([...s])); } catch (e) {}
+  return s.has(slug);
+}
+function heartBtn(slug, title, extra) {
+  const on = savedSet().has(slug);
+  const b = h('button', { type: 'button', class: 'heart' + (on ? ' on' : '') + (extra ? ' ' + extra : ''), 'aria-pressed': String(on), 'aria-label': 'Save ' + (title || 'journey') }, svg(ICON.heart));
+  b.addEventListener('click', e => {
+    e.preventDefault(); e.stopPropagation();
+    const v = toggleSaved(slug);
+    b.classList.toggle('on', v); b.setAttribute('aria-pressed', String(v));
+    b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+    try { if (v && navigator.vibrate) navigator.vibrate(8); } catch (err) {}
+  });
+  return b;
+}
+const CATS = [
+  ['all', 'All', 'compass', () => true],
+  ['europe', 'Europe', 'landmark', j => /Italy|Greece|France|Switzerland/.test(j.meta)],
+  ['islands', 'Islands', 'palm', j => /Maldives|Polynesia|Capri|Santorini/.test(j.meta + ' ' + j.title)],
+  ['safari', 'Safari', 'paw', j => /Kenya|Tanzania|South Africa/.test(j.meta)],
+  ['asia', 'Asia', 'sunrise', j => /Japan/.test(j.meta)],
+  ['saved', 'Saved', 'heart', j => savedSet().has(slugOf(j))]];
+function journeyCard(j, k, cls) {
+  const slug = slugOf(j);
+  return h('a', { class: 'jcard ' + (cls || ((k % 4 === 0 || k % 4 === 3) ? 'tall' : 'short')), href: '#/journey/' + slug, style: 'animation-delay:' + Math.min(k, 10) * 70 + 'ms' },
+    photo(j.image, j.title, 'fill'),
+    h('div', { class: 'shade' }),
+    heartBtn(slug, j.title),
+    h('span', { class: 'jcard-text' }, h('strong', {}, j.title), h('span', {}, j.meta)));
+}
+function thumbs(list, label) {
+  return h('div', { class: 'thumbs', role: 'list', 'aria-label': label },
+    list.map((x, k) => h('a', { class: 'thumb', role: 'listitem', href: x.href, 'aria-label': x.label, style: 'animation-delay:' + (450 + k * 70) + 'ms' },
+      photo(x.image, '', 'fill'), x.caption ? h('span', { class: 'thumb-cap' }, x.caption) : null)));
+}
+
 function viewPlan(t) {
-  const plan = journeyLink('');
+  let cat = 'all', q = '';
+  const grid = h('div', { class: 'popular' });
+  const draw = () => {
+    const fn = CATS.find(c => c[0] === cat)[3];
+    const list = JOURNEYS.filter(j => fn(j) && (!q || (j.title + ' ' + j.meta).toLowerCase().includes(q)));
+    if (!list.length) {
+      grid.replaceChildren(h('p', { class: 'muted pop-empty' }, cat === 'saved' && !q ? 'Tap the heart on any journey to save it here.' : 'No journeys match that. Try another search, or tell us where you’d like to go.'));
+      return;
+    }
+    const cols = [h('div', { class: 'pcol' }), h('div', { class: 'pcol' })];
+    list.forEach((j, k) => cols[k % 2].append(journeyCard(j, k)));
+    grid.replaceChildren(...cols);
+  };
+  const input = h('input', { type: 'search', placeholder: 'Search destinations', 'aria-label': 'Search destinations', enterkeyhint: 'search', oninput: e => { q = e.target.value.trim().toLowerCase(); draw(); } });
+  const chips = h('div', { class: 'cats', role: 'tablist', 'aria-label': 'Journey types' });
+  chips.append(...CATS.map(([k, label, icon]) => h('button', { type: 'button', role: 'tab', class: 'cat', 'aria-selected': k === cat ? 'true' : 'false', onclick: e => {
+    cat = k; chips.querySelectorAll('.cat').forEach(b => b.setAttribute('aria-selected', String(b === e.currentTarget))); draw();
+  } }, h('span', { class: 'cat-icon' }, svg(ICON[icon])), h('span', { class: 'cat-label' }, label))));
+  draw();
   render(
-    h('main', { class: 'main' },
+    h('main', { class: 'main explore' },
       h('p', { class: 'eyebrow' }, 'Your next journey'),
-      h('h1', { style: 'margin-top:10px' }, 'Where to next?'),
-      h('p', { class: 'muted', style: 'margin-top:12px' }, 'Pick one of our curated journeys or tell us about a trip of your own. Your advisor takes it from there.'),
-      h('a', { class: 'btn', style: 'margin-top:24px', href: '#/request' }, svg(ICON.compass), 'Plan a custom trip'),
-      h('h2', { class: 'section-title', style: 'margin-top:34px' }, 'Curated journeys'),
-      journeysGrid()),
+      h('h1', { class: 'explore-title' }, 'Explore'),
+      h('label', { class: 'search' }, input, h('span', { class: 'search-go', 'aria-hidden': 'true' }, svg(ICON.search))),
+      chips,
+      h('h2', { class: 'section-title', style: 'margin-top:30px' }, 'Popular journeys'),
+      grid,
+      h('a', { class: 'custom-cta', href: '#/request' },
+        h('span', { class: 'day-text' }, h('span', { class: 'day-title' }, 'Somewhere else in mind?'), h('span', { class: 'muted small' }, 'Tell us about a trip of your own. Your advisor takes it from there.')),
+        h('span', { class: 'arrow-btn' }, svg(ICON.arrow)))),
     t ? nav(t.id, 'plan') : navNoTrip('plan'));
 }
 
@@ -784,7 +905,8 @@ function viewNoTrip(past, guest) {
         photo((JOURNEYS[0] && JOURNEYS[0].image) || BRAND.signinImage, 'Your next journey', 'fill'),
         h('div', { class: 'shade' }),
         h('img', { class: 'hero-mark', src: img('mark-gold'), alt: BRAND.name }),
-        h('div', { class: 'hero-text' },
+        bellButton('#/updates'),
+        h('div', { class: 'hero-text glass' },
           h('p', { class: 'hero-hi' }, guest ? 'Welcome to ' + BRAND.name : (past.length ? 'Welcome back' : 'Welcome')),
           h('h1', { class: 'hero-title' }, req ? 'Your trip is in the works' : 'No upcoming trip'),
           h('p', { class: 'hero-meta' }, req ? 'Jordan is preparing your proposal' : 'Your next journey starts here'),
@@ -811,11 +933,8 @@ function viewNoTrip(past, guest) {
 
         h('section', { class: 'block' },
           h('h2', { class: 'section-title' }, 'Explore journeys'),
-          h('div', { class: 'places' }, JOURNEYS.map(j =>
-            h('a', { class: 'place', href: '#/journey/' + slugOf(j) },
-              photo(j.image, j.title, 'fill'),
-              h('div', { class: 'shade' }),
-              h('span', { class: 'place-text' }, h('strong', {}, j.title), h('span', {}, j.meta)))))),
+          h('div', { class: 'jrow' }, JOURNEYS.map((j, k) => journeyCard(j, k, 'row'))),
+          h('a', { class: 'empty-link', href: '#/home/plan' }, 'Search all journeys', svg(ICON.chev))),
 
         accountFooter(40))),
     navNoTrip('itin'));
@@ -1040,25 +1159,32 @@ function viewJourney(slug) {
     ['Get your proposal', 'Jordan tailors the route, hotels and experiences, and sends it here.'],
     ['Accept and pay securely', 'Pay your deposit in the app. We never see your card.'],
     ['Travel with everything in one place', 'Itinerary, tickets, receipts and your advisor, all in the app.']];
+  const idx = JOURNEYS.indexOf(j);
+  const more = [1, 2, 3, 4].map(k => JOURNEYS[(idx + k) % JOURNEYS.length]);
   render(
     h('main', { class: 'main flush' },
-      h('header', { class: 'hero' },
+      h('header', { class: 'hero jhero' },
         photo(j.image, j.title, 'fill'),
         h('div', { class: 'shade' }),
         h('a', { class: 'round-back', href: '#/home/plan', 'aria-label': 'Back', onclick: (e) => { if (history.length > 1) { e.preventDefault(); history.back(); } } }, svg(ICON.back)),
-        h('div', { class: 'hero-text' },
-          h('p', { class: 'hero-hi' }, j.meta),
+        heartBtn(slug, j.title, 'round'),
+        h('div', { class: 'hero-text glass' },
+          h('p', { class: 'hero-hi' }, [j.meta, j.from].filter(Boolean).join(' · ')),
           h('h1', { class: 'hero-title' }, j.title),
-          j.from ? h('span', { class: 'pill' }, j.from) : null)),
-      h('div', { class: 'pad' },
-        h('p', { class: 'muted', style: 'margin-top:24px' }, 'A private journey, shaped entirely around you. Every hotel, guide and transfer is chosen by your advisor and can be changed to suit your pace, dates and budget.'),
+          h('p', { class: 'hero-meta' }, 'A private journey, shaped entirely around you.'),
+          h('p', { class: 'thumbs-label' }, 'More journeys'),
+          thumbs(more.map(m => ({ href: '#/journey/' + slugOf(m), image: m.image, label: m.title }))),
+          h('div', { class: 'glass-actions' },
+            h('a', { class: 'btn key', href: '#/request/' + slug }, 'Request this journey'),
+            h('button', { class: 'arrow-btn light', type: 'button', 'aria-label': 'How booking works', onclick: () => document.getElementById('jd').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' }) }, svg(ICON.arrow))))),
+      h('div', { class: 'pad', id: 'jd' },
+        h('p', { class: 'muted', style: 'margin-top:26px' }, 'Every hotel, guide and transfer is chosen by your advisor and can be changed to suit your pace, dates and budget.'),
         h('section', { class: 'block' },
           h('h2', { class: 'section-title' }, 'How booking works'),
           h('ol', { class: 'steps' }, steps.map(([a, b]) => h('li', {}, h('strong', {}, a), h('span', {}, b))))),
         h('div', { class: 'stack', style: 'margin-top:26px' },
           h('a', { class: 'btn', href: '#/request/' + slug }, svg(ICON.compass), 'Request this journey'),
-          call ? h('a', { class: 'btn ghost', href: call, target: '_blank', rel: 'noopener noreferrer' }, svg(ICON.cal), 'Book a call first')
-            : null,
+          call ? h('a', { class: 'btn ghost', href: call, target: '_blank', rel: 'noopener noreferrer' }, svg(ICON.cal), 'Book a call first') : null,
           safeLink(j.url) ? h('a', { class: 'empty-link', href: j.url, target: '_blank', rel: 'noopener noreferrer' }, 'Full day-by-day on our website', svg(ICON.chev)) : null))),
     navFor('plan'));
 }
@@ -1074,6 +1200,15 @@ function viewRequest(slug) {
   const syncWhere = () => { whereWrap.style.display = sel.value ? 'none' : ''; };
   sel.onchange = syncWhere; syncWhere();
   const when = h('input', { id: 'rq-when', type: 'text', maxlength: '120', placeholder: 'e.g. May 2027, about 10 nights' });
+  let picked = '', flexible = false;
+  const picker = rangePicker(v => { picked = v; });
+  const whenModes = h('div', { class: 'chips', role: 'tablist', 'aria-label': 'Travel dates' });
+  const whenBox = h('div', { class: 'stack', style: 'gap:10px' });
+  const drawWhen = () => {
+    whenModes.replaceChildren(...[['Pick dates', false], ['I’m flexible', true]].map(([l, f]) => h('button', { type: 'button', class: 'chip', role: 'tab', 'aria-selected': f === flexible ? 'true' : 'false', onclick: () => { flexible = f; drawWhen(); } }, l)));
+    whenBox.replaceChildren(flexible ? when : picker);
+  };
+  drawWhen();
   const adults = h('input', { id: 'rq-adults', type: 'number', min: '1', max: '20', value: '2', inputmode: 'numeric' });
   const kids = h('input', { id: 'rq-kids', type: 'number', min: '0', max: '20', value: '0', inputmode: 'numeric' });
   const budget = h('select', { id: 'rq-budget' }, ...['Not sure yet', 'Under $5,000', '$5,000 to $10,000', '$10,000 to $20,000', '$20,000 and up'].map(v => h('option', {}, v)));
@@ -1098,7 +1233,7 @@ function viewRequest(slug) {
     busy(btn, true, 'Sending…');
     const jj = sel.value ? journeyBySlug(sel.value) : null;
     const r = await submitTripRequest({
-      journey: jj ? jj.title : 'Custom trip', destination: where.value.trim(), dates: when.value.trim(),
+      journey: jj ? jj.title : 'Custom trip', destination: where.value.trim(), dates: flexible ? when.value.trim() : picked,
       adults: Math.max(1, parseInt(adults.value, 10) || 1), children: Math.max(0, parseInt(kids.value, 10) || 0),
       budget: budget.value, occasion: occasion.value, notes: notes.value.trim(),
       name: name.el.value.trim(), email: em, phone: phone.el.value.trim(), contact_via: via });
@@ -1107,7 +1242,7 @@ function viewRequest(slug) {
     location.hash = '#/request/sent';
   } },
     field('rq-journey', 'Journey', sel), whereWrap,
-    field('rq-when', 'When would you like to travel?', when),
+    h('div', { class: 'stack', style: 'gap:8px' }, h('span', { class: 'field-label' }, 'When would you like to travel?'), whenModes, whenBox),
     h('div', { class: 'row2' }, field('rq-adults', 'Adults', adults), field('rq-kids', 'Children', kids)),
     field('rq-budget', 'Budget per person', budget),
     field('rq-occ', 'Celebrating anything?', occasion),
@@ -1334,6 +1469,189 @@ function viewDoc(t, d, back, tab) {
     nav(t.id, tab));
 }
 
+// ---------- Notifications: bell, Updates feed ----------
+const SEEN_KEY = 'elt_seen_updates';
+let updatesCache = [];
+function seenSet() { try { return new Set(JSON.parse(localStorage.getItem(SEEN_KEY) || '[]')); } catch (e) { return new Set(); } }
+function markSeen(ids) { try { const s = seenSet(); ids.forEach(i => s.add(i)); localStorage.setItem(SEEN_KEY, JSON.stringify([...s].slice(-300))); } catch (e) {} }
+function daysUntil(t) { const s = parseDate(t.start_date); return s ? Math.round((s - todayLocal()) / 86400000) : null; }
+function firstPlan(d) { const x = d && (d.schedule || []).find(s => s && s.title); return x ? [x.time, x.title].filter(Boolean).join(' · ') : (d && d.title) || ''; }
+
+function tripUpdates(t) {
+  const base = '#/trip/' + encodeURIComponent(t.id);
+  const out = [], st = tripState(t), title = t.title || 'your trip';
+  const pays = Array.isArray(t.payments) ? t.payments : [];
+  const docs = (Array.isArray(t.documents) ? t.documents : []).filter(d => d.sample || safeLink(d.url || ''));
+  const days = Array.isArray(t.days) ? t.days : [];
+  if (t.status === 'proposal') out.push({ id: 'prop-' + t.id, icon: 'compass', title: 'Your proposal is ready', body: (t.title || 'Your trip') + '. Review it and accept when you’re ready.', href: base, top: true });
+  if (st === 'during') {
+    const i = todayIndex(t);
+    if (days[i]) out.push({ id: 'today-' + t.id + '-' + i, icon: 'cal', title: 'Today in ' + (days[i].city || 'your trip'), body: firstPlan(days[i]), href: base + '/day/' + (i + 1), top: true });
+  } else if (st === 'before' && t.status !== 'proposal') {
+    const n = daysUntil(t);
+    if (n === 1 && days[0]) out.push({ id: 'tomorrow-' + t.id, icon: 'plane', title: 'Tomorrow: your trip begins', body: firstPlan(days[0]), href: base + '/day/1', top: true });
+    else if (n !== null && n > 1 && n <= 14) out.push({ id: 'soon-' + t.id + '-' + n, icon: 'plane', title: n + ' days to go', body: 'Check your tickets and the weather before you pack.', href: base + '/info', top: true });
+  }
+  pays.forEach((p, i) => {
+    if (p.status === 'due' && t.status !== 'proposal') out.push({ id: 'due-' + t.id + '-' + i, icon: 'card', title: 'Payment due: ' + p.label + ' ' + p.amount, body: p.when || '', href: base + '/pay', top: true });
+    if (p.status === 'paid') out.push({ id: 'paid-' + t.id + '-' + i, icon: 'check', title: 'Payment received: ' + p.label + ' ' + p.amount, body: p.when || 'Thank you', href: (p.receipt || safeLink(p.receipt_url || '')) ? base + '/receipt/' + i : base + '/pay' });
+  });
+  if (docs.length) out.push({ id: 'docs-' + t.id + '-' + docs.length, icon: 'ticket', title: docs.length === 1 ? 'Your document is ready' : docs.length + ' tickets and documents are ready', body: docs.map(d => d.name).slice(0, 3).join(', ') + (docs.length > 3 ? '…' : ''), href: base + '/info' });
+  (Array.isArray(t.invoices) ? t.invoices : []).forEach((v, i) => out.push({ id: 'inv-' + t.id + '-' + i, icon: 'doc', title: 'Your invoice is ready', body: v.name || '', href: base + '/invoice/' + i }));
+  if (st === 'after') out.push({ id: 'review-' + t.id, icon: 'star', title: 'Welcome home', body: 'How was ' + title + '? Leave a quick review.', href: base + '/review' });
+  return [...out.filter(u => u.top), ...out.filter(u => !u.top)];
+}
+function allUpdates(trips, reqs) {
+  const out = [];
+  (reqs || []).forEach((r, i) => out.push({ id: 'req-' + (r.id || i), icon: 'clock', title: 'Request received', body: (r.journey === 'Custom trip' && r.destination ? r.destination : r.journey) + '. Jordan is preparing your proposal.', href: '#/' }));
+  (trips || []).forEach(t => out.push(...tripUpdates(t)));
+  out.push({ id: 'welcome', icon: 'compass', title: 'Welcome to ' + BRAND.name, body: 'Your trips, tickets and payments, all in one place.', href: '#/home/plan' });
+  return [...out.filter(u => u.top), ...out.filter(u => !u.top)];
+}
+let sampleUpdates = [];
+const currentUpdates = () => viewingSample ? sampleUpdates : updatesCache;
+function unseenCount() { const s = seenSet(); return currentUpdates().filter(u => !s.has(u.id)).length; }
+function bellButton(href) {
+  const n = unseenCount();
+  return h('a', { class: 'round-bell', href, 'aria-label': n ? n + ' new updates' : 'Updates' }, svg(ICON.bell), n ? h('span', { class: 'bell-dot' }, String(n)) : null);
+}
+function viewUpdates(list) {
+  const seen = seenSet();
+  markSeen(list.map(u => u.id));
+  const toast = () => {
+    const u = list.find(x => x.top) || list[0];
+    const el = h('div', { class: 'phone-toast', role: 'status' },
+      h('img', { src: img('mark-gold'), alt: '' }),
+      h('span', { class: 'day-text' }, h('span', { class: 'toast-app' }, BRAND.name + ' · now'), h('strong', {}, u ? u.title : 'Notifications are on'), u && u.body ? h('span', {}, u.body) : null));
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 4200);
+  };
+  render(
+    h('main', { class: 'main' },
+      h('h1', {}, 'Updates'),
+      h('p', { class: 'muted', style: 'margin-top:10px' }, 'News about your trips, payments and documents.'),
+      h('div', { class: 'list-card', style: 'margin-top:22px' }, list.map(u =>
+        h('a', { class: 'list-item update' + (seen.has(u.id) ? '' : ' new'), href: u.href },
+          h('span', { class: 'list-icon' }, svg(ICON[u.icon] || ICON.info)),
+          h('span', { class: 'day-text' }, h('span', { class: 'day-title' }, u.title), u.body ? h('span', { class: 'muted small' }, u.body) : null),
+          seen.has(u.id) ? h('span', { class: 'chev' }, svg(ICON.chev)) : h('span', { class: 'new-dot', 'aria-label': 'New' })))),
+      DEMO ? h('div', { class: 'notif-card' },
+        h('span', { class: 'list-icon' }, svg(ICON.bell)),
+        h('span', { class: 'day-text' }, h('span', { class: 'day-title' }, 'Get these on your phone'), h('span', { class: 'muted small' }, 'We’ll let you know when your proposal is ready, a payment is due or your tickets arrive.')),
+        h('button', { class: 'btn', type: 'button', onclick: toast }, 'Turn on notifications')) : null),
+    navFor('updates'));
+}
+
+// ---------- Calendars ----------
+const WEEK = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+const sameDay = (a, b) => a && b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+const dayOnly = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const monthLabel = d => d.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+const shortDate = d => d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+
+function icsText(t) {
+  const days = Array.isArray(t.days) ? t.days : [];
+  const pad = v => String(v).padStart(2, '0');
+  const ymd = d => d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
+  const esc = v => String(v || '').replace(/[,;\\]/g, x => '\\' + x).replace(/\n/g, ' ');
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+  const out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Elite Luxury Travel//Trip//EN', 'CALSCALE:GREGORIAN'];
+  const ev = (uid, start, end, summary, where, note) => out.push('BEGIN:VEVENT', 'UID:' + uid + '@eliteluxurytravel.llc', 'DTSTAMP:' + stamp, start, end, 'SUMMARY:' + esc(summary), where ? 'LOCATION:' + esc(where) : null, note ? 'DESCRIPTION:' + esc(note) : null, 'END:VEVENT');
+  days.forEach((d, i) => {
+    const dt = dayDate(t, i); if (!dt) return;
+    const next = new Date(dt); next.setDate(next.getDate() + 1);
+    ev(t.id + '-d' + i, 'DTSTART;VALUE=DATE:' + ymd(dt), 'DTEND;VALUE=DATE:' + ymd(next), 'Day ' + (i + 1) + (d.city ? ' · ' + d.city : '') + (d.title ? ': ' + d.title : ''), d.city, (d.stay && d.stay !== 'Home' ? 'Tonight: ' + d.stay + '. ' : '') + (t.title || '') + ' · ' + BRAND.name);
+    (Array.isArray(d.schedule) ? d.schedule : []).forEach((x, k) => {
+      const m = x && minutesOf(x.time); if (!x || m === null) return;
+      const e = m + 60;
+      ev(t.id + '-d' + i + '-' + k, 'DTSTART:' + ymd(dt) + 'T' + pad(Math.floor(m / 60)) + pad(m % 60) + '00', 'DTEND:' + ymd(dt) + 'T' + pad(Math.min(23, Math.floor(e / 60))) + pad(e >= 1440 ? 59 : e % 60) + '00', x.title, d.city, x.note);
+    });
+  });
+  out.push('END:VCALENDAR');
+  return out.filter(Boolean).join('\r\n');
+}
+function addTripToCalendar(t) {
+  const a = h('a', { href: 'data:text/calendar;charset=utf-8,' + encodeURIComponent(icsText(t)), download: (t.title || 'trip').replace(/[^a-z0-9]+/gi, '-') + '.ics' });
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function tripCalendar(t, base) {
+  const days = Array.isArray(t.days) ? t.days : [];
+  const s = parseDate(t.start_date);
+  if (!s || !days.length) return null;
+  const start = dayOnly(s), end = dayOnly(dayDate(t, days.length - 1)), today = todayLocal();
+  const months = [];
+  for (let m = new Date(start.getFullYear(), start.getMonth(), 1); m <= end; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) months.push(m);
+  const monthEl = m0 => {
+    const cells = [];
+    for (let k = 0; k < m0.getDay(); k++) cells.push(h('span', { class: 'cal-cell blank' }));
+    const n = new Date(m0.getFullYear(), m0.getMonth() + 1, 0).getDate();
+    for (let d = 1; d <= n; d++) {
+      const dt = new Date(m0.getFullYear(), m0.getMonth(), d);
+      const i = Math.round((dt - start) / 86400000);
+      const isToday = sameDay(dt, today);
+      if (i >= 0 && i < days.length) {
+        const cls = ['cal-cell', 'trip', i === 0 ? 'start' : '', i === days.length - 1 ? 'end' : '', isToday ? 'today' : '', dt.getDay() === 0 || d === 1 ? 'row-start' : '', dt.getDay() === 6 || d === n ? 'row-end' : ''].filter(Boolean).join(' ');
+        cells.push(h('a', { class: cls, href: base + '/day/' + (i + 1), style: '--i:' + i, 'aria-label': fmtDay(dt) + ', day ' + (i + 1) + (days[i].city ? ' in ' + days[i].city : '') + (isToday ? ' (today)' : '') },
+          h('span', { class: 'cal-num' }, String(d))));
+      } else cells.push(h('span', { class: 'cal-cell' + (isToday ? ' today' : '') }, h('span', { class: 'cal-num' }, String(d))));
+    }
+    return h('div', { class: 'cal-month' },
+      h('p', { class: 'cal-title' }, monthLabel(m0)),
+      h('div', { class: 'cal-grid cal-head', 'aria-hidden': 'true' }, WEEK.map(x => h('span', {}, x))),
+      h('div', { class: 'cal-grid' }, cells));
+  };
+  const nights = Math.max(days.length - 1, 0);
+  return h('section', { class: 'block' },
+    h('h2', { class: 'section-title' }, 'Your calendar'),
+    h('div', { class: 'cal-card' },
+      h('div', { class: 'cal-chips' },
+        h('span', { class: 'gchip dark' }, svg(ICON.cal), shortDate(start) + ' – ' + shortDate(end)),
+        h('span', { class: 'gchip' }, svg(ICON.bed), nights + (nights === 1 ? ' night' : ' nights'))),
+      ...months.map(monthEl),
+      h('p', { class: 'cal-hint' }, 'Tap a date to open that day.'),
+      h('button', { class: 'btn ghost', type: 'button', onclick: () => addTripToCalendar(t) }, svg(ICON.cal), 'Add trip to my calendar')));
+}
+
+// Date range picker for trip requests.
+function rangePicker(onChange) {
+  const today = todayLocal();
+  let view = new Date(today.getFullYear(), today.getMonth(), 1), a = null, b = null;
+  const box = h('div', { class: 'rp' });
+  const summary = () => {
+    if (!a) return '';
+    if (!b) return shortDate(a) + ', ' + a.getFullYear() + ' (pick your return date)';
+    const n = Math.round((b - a) / 86400000);
+    return shortDate(a) + ' to ' + shortDate(b) + ', ' + b.getFullYear() + ' · ' + n + (n === 1 ? ' night' : ' nights');
+  };
+  const draw = () => {
+    const cells = [];
+    for (let k = 0; k < view.getDay(); k++) cells.push(h('span', { class: 'cal-cell blank' }));
+    const n = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
+    for (let d = 1; d <= n; d++) {
+      const dt = new Date(view.getFullYear(), view.getMonth(), d);
+      const past = dt < today;
+      const inRange = a && b && dt >= a && dt <= b;
+      const cls = ['cal-cell', inRange ? 'trip' : '', sameDay(dt, a) ? 'start' : '', sameDay(dt, b) || (sameDay(dt, a) && !b) ? 'end' : '', sameDay(dt, today) ? 'today' : '', dt.getDay() === 0 || d === 1 ? 'row-start' : '', dt.getDay() === 6 || d === n ? 'row-end' : ''].filter(Boolean).join(' ');
+      cells.push(h('button', { type: 'button', class: cls, disabled: past ? true : null, 'aria-pressed': (sameDay(dt, a) || sameDay(dt, b)) ? 'true' : 'false', 'aria-label': fmtDay(dt), onclick: () => {
+        if (!a || b || dt < a) { a = dt; b = null; } else if (sameDay(dt, a)) { a = null; } else { b = dt; }
+        draw(); onChange(a && b ? summary().replace(/ \(.*\)$/, '') : '');
+        try { if (navigator.vibrate) navigator.vibrate(6); } catch (e) {}
+      } }, h('span', { class: 'cal-num' }, String(d))));
+    }
+    const prevOk = view > new Date(today.getFullYear(), today.getMonth(), 1);
+    box.replaceChildren(
+      h('div', { class: 'rp-head' },
+        h('button', { type: 'button', class: 'rp-nav', 'aria-label': 'Previous month', disabled: prevOk ? null : true, onclick: () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); draw(); } }, svg(ICON.back)),
+        h('p', { class: 'cal-title', 'aria-live': 'polite' }, monthLabel(view)),
+        h('button', { type: 'button', class: 'rp-nav', 'aria-label': 'Next month', onclick: () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); draw(); } }, svg(ICON.chev))),
+      h('div', { class: 'cal-grid cal-head', 'aria-hidden': 'true' }, WEEK.map(x => h('span', {}, x))),
+      h('div', { class: 'cal-grid' }, cells),
+      h('p', { class: 'rp-sum' + (a ? ' on' : '') }, a ? [svg(ICON.cal), summary()] : 'Tap your departure date, then your return date.'));
+  };
+  draw();
+  return box;
+}
+
 // Every screen inside one trip (the sample trip uses the same screens).
 function tripRoute(t, parts) {
   navTrip = t.id;
@@ -1349,6 +1667,7 @@ function tripRoute(t, parts) {
   if (parts[2] === 'contact') return viewContact(t);
   if (parts[2] === 'plan') return viewPlan(t);
   if (parts[2] === 'review') return viewReview(t);
+  if (parts[2] === 'updates') return viewUpdates(viewingSample ? sampleUpdates : tripUpdates(t));
   return viewTrip(t);
 }
 
@@ -1357,7 +1676,8 @@ let tripsCache = null;
 let pastTrips = [];
 let tripsLoading = null;
 function sampleRoute(parts) {
-  return tripRoute(sampleTrip(), parts);
+  const t = sampleTrip(); sampleUpdates = tripUpdates(t);
+  return tripRoute(t, parts);
 }
 // The tabs shown when there is no current trip (also used when exploring without an account).
 function bookingRoute(parts) {
@@ -1380,8 +1700,9 @@ async function route() {
   const session = await getSession();
   if (!session) {
     tripsCache = null;
-    guestMode = ['explore', 'home', 'journey', 'request'].includes(parts[0]);
+    guestMode = ['explore', 'home', 'journey', 'request', 'updates'].includes(parts[0]);
     sessionEmail = ''; requestsCache = [];
+    if (parts[0] === 'updates') { updatesCache = allUpdates([], []); return viewUpdates(updatesCache); }
     if (parts[0] === 'explore') return viewNoTrip([], true);
     if (parts[0] === 'home') return homeTab(parts[1]) || viewNoTrip([], true);
     if (parts[0] === 'journey' || parts[0] === 'request') return bookingRoute(parts);
@@ -1408,6 +1729,8 @@ async function route() {
   const trips = tripsCache || [];
   const current = trips.filter(t => tripState(t) !== 'after');
   pastTrips = trips.filter(t => tripState(t) === 'after');
+  updatesCache = allUpdates([...current, ...pastTrips], requestsCache);
+  if (parts[0] === 'updates') { navTrip = current.length === 1 ? current[0].id : null; return viewUpdates(updatesCache); }
   if (parts[0] === 'account' && parts[1] === 'delete') return viewDeleteAccount();
   if (parts[0] === 'explore') { location.hash = '#/'; return; }
   if (parts[0] === 'home' && homeTab(parts[1])) return;

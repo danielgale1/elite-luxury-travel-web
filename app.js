@@ -1,5 +1,6 @@
 import { BRAND, JOURNEYS } from './config.js';
 import { wxIcon, wxKind } from './wxicons.js';
+import { BOOKABLE, bookableBySlug, perPerson, fromPrice, DEPOSIT_PER_PERSON, MAX_TRAVELERS } from './bookable.js';
 import { DEMO, getSession, sendCode, verifyCode, signOut, myTrips, safeLink, sb, myReview, submitReview, signInPassword, signUpPassword, verifySignupCode, resendSignupCode, sendResetCode, setNewPassword, deleteAccount, sampleTrip, submitTripRequest, myRequests, demoPaid } from './data.js';
 
 const root = document.getElementById('app');
@@ -117,7 +118,7 @@ let viewingSample = false;
 function sampleBanner() {
   return h('div', { class: 'sample-banner' },
     h('span', {}, h('strong', {}, 'Sample trip'), ' · This is how your itinerary will look.'),
-    h('a', { href: '#/explore' }, 'Close'));
+    h('a', { href: '#/trips' }, 'Close'));
 }
 function render(...nodes) {
   root.replaceChildren(...(DEMO ? [demoBanner()] : []), ...(viewingSample ? [sampleBanner()] : []), ...nodes);
@@ -139,15 +140,16 @@ function animateIn(scope) {
 }
 
 function nav(tripId, current) {
+  if (current === 'plan') current = 'book';
   const base = '#/trip/' + encodeURIComponent(tripId);
   const item = (href, icon, label, key) =>
     h('a', { href, 'aria-current': current === key ? 'page' : null }, svg(ICON[icon]), label);
   return h('nav', { class: 'nav', 'aria-label': 'Main' },
     h('div', { class: 'nav-inner' },
+      item('#/', 'compass', 'Book', 'book'),
       item(base, 'cal', 'Itinerary', 'itin'),
       item(base + '/info', 'info', 'Travel info', 'info'),
       item(base + '/pay', 'card', 'Pay', 'pay'),
-      item(base + '/plan', 'compass', 'New trip', 'plan'),
       item(base + '/contact', 'chat', 'Contact', 'contact')
     ));
 }
@@ -211,7 +213,7 @@ function countdown(t) {
 // ---------- Views ----------
 // ---------- Photos ----------
 function photo(url, alt, cls) {
-  const src = safeLink(url || '');
+  const src = /^icons\/[\w\/.-]+$/.test(url || '') ? url : safeLink(url || '');
   const box = h('div', { class: 'ph ' + (cls || '') });
   if (src) {
     const img = h('img', { src, alt: alt || '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer' });
@@ -310,7 +312,7 @@ function viewSignIn(msg, presetEmail) {
     h('button', { class: 'link-btn', type: 'button', onclick: () => viewForgot(email.el.value.trim()) }, 'Forgot password?'),
     h('div', { class: 'auth-switch' }, h('span', {}, 'New here?'),
       h('button', { class: 'btn ghost', type: 'button', onclick: () => viewSignUp(email.el.value.trim()) }, 'Create your account'),
-      h('a', { class: 'link-btn', href: '#/explore' }, 'Explore first, no account needed')));
+      h('a', { class: 'link-btn', href: '#/' }, 'Browse and book, no account needed')));
 }
 
 function viewSignUp(presetEmail) {
@@ -425,7 +427,7 @@ function viewTrip(t) {
         photo(t.cover_image, t.title || 'Your trip', 'fill'),
         h('div', { class: 'shade' }),
         h('img', { class: 'hero-mark', src: img('mark-gold'), alt: BRAND.name }),
-        backHome ? h('a', { class: 'round-back', href: '#/', 'aria-label': 'Back to home' }, svg(ICON.back)) : null,
+        backHome ? h('a', { class: 'round-back', href: '#/trips', 'aria-label': 'Back to my trips' }, svg(ICON.back)) : null,
         bellButton(viewingSample ? base + '/updates' : '#/updates'),
         h('div', { class: 'hero-text glass' },
           proposal ? h('p', { class: 'hero-hi' }, 'Your proposal') : t.client_name ? h('p', { class: 'hero-hi' }, 'Hi ' + t.client_name) : null,
@@ -870,20 +872,21 @@ function contactButtons(subject) {
 // Book now, and the client's previous travels.
 let guestMode = false;  // browsing without an account (Explore first)
 function navNoTrip(current) {
+  if (current === 'plan') current = 'book';
   const item = (href, icon, label, key) => h('a', { href, 'aria-current': current === key ? 'page' : null }, svg(ICON[icon]), label);
   return h('nav', { class: 'nav', 'aria-label': 'Main' },
     h('div', { class: 'nav-inner' },
-      item(guestMode ? '#/explore' : '#/', 'cal', 'Itinerary', 'itin'),
+      item('#/', 'compass', 'Book', 'book'),
+      item('#/trips', 'cal', 'Itinerary', 'itin'),
       item('#/home/info', 'info', 'Travel info', 'info'),
       item('#/home/pay', 'card', 'Pay', 'pay'),
-      item('#/home/plan', 'compass', 'New trip', 'plan'),
       item('#/home/contact', 'chat', 'Contact', 'contact')));
 }
 const callLink = () => safeLink(BRAND.callUrl || '');
 function bookButtons(primaryLabel) {
   const plan = journeyLink(''), call = callLink();
   return h('div', { class: 'stack', style: 'margin-top:16px' },
-    h('a', { class: 'btn', href: '#/request' }, svg(ICON.compass), primaryLabel || 'Book now'),
+    h('a', { class: 'btn', href: '#/' }, svg(ICON.compass), primaryLabel || 'Book now'),
     call ? h('a', { class: 'btn ghost', href: call, target: '_blank', rel: 'noopener noreferrer' }, svg(ICON.cal), 'Book a call') : null);
 }
 function pastList(past) {
@@ -910,7 +913,7 @@ function viewNoTrip(past, guest) {
           h('p', { class: 'hero-hi' }, guest ? 'Welcome to ' + BRAND.name : (past.length ? 'Welcome back' : 'Welcome')),
           h('h1', { class: 'hero-title' }, req ? 'Your trip is in the works' : 'No upcoming trip'),
           h('p', { class: 'hero-meta' }, req ? 'Jordan is preparing your proposal' : 'Your next journey starts here'),
-          req ? h('span', { class: 'pill' }, 'Request received') : h('a', { class: 'pill pill-cta', href: '#/request' }, 'Book now'))),
+          req ? h('span', { class: 'pill' }, 'Request received') : h('a', { class: 'pill pill-cta', href: '#/' }, 'Book now'))),
       h('div', { class: 'pad' },
         h('div', { class: 'stats' },
           h('div', { class: 'stat' }, h('strong', {}, '0'), h('span', {}, 'Upcoming')),
@@ -1094,7 +1097,7 @@ function viewContact(t) {
 function accountFooter(top = 40) {
   if (viewingSample) return null;
   if (guestMode) return h('div', { class: 'account-foot', style: 'margin-top:' + top + 'px' },
-    h('a', { class: 'btn ghost', href: '#/' }, 'Sign in or create your account'),
+    h('a', { class: 'btn ghost', href: '#/signin' }, 'Sign in or create your account'),
     h('div', { class: 'account-links' }, BRAND.privacyUrl ? h('a', { href: BRAND.privacyUrl, target: '_blank', rel: 'noopener noreferrer' }, 'Privacy policy') : null));
   return h('div', { class: 'account-foot', style: 'margin-top:' + top + 'px' },
     h('button', { class: 'btn ghost', type: 'button', onclick: doSignOut }, 'Sign out'),
@@ -1152,6 +1155,7 @@ function openInApp(url) {
 }
 
 function viewJourney(slug) {
+  if (bookableBySlug(slug)) return viewBookJourney(slug);
   const j = journeyBySlug(slug);
   if (!j) { location.hash = '#/home/plan'; return; }
   const call = callLink();
@@ -1671,6 +1675,242 @@ function tripRoute(t, parts) {
   return viewTrip(t);
 }
 
+// ---------- Book: the front of the app ----------
+// Ready-to-book journeys (fixed itinerary + price + deposit checkout) and tailor-made requests.
+const usd = n => '$' + Math.round(n).toLocaleString('en-US');
+let lastBooking = null;
+
+function bookNav() { return navFor('book'); }
+
+function readyCard(b, k) {
+  return h('a', { class: 'ready-card', href: '#/book/' + b.slug, style: 'animation-delay:' + k * 80 + 'ms' },
+    photo(b.cover, b.title, 'fill'),
+    h('div', { class: 'shade' }),
+    h('span', { class: 'ready-badge' }, svg(ICON.check), 'Book & pay instantly'),
+    h('span', { class: 'ready-text' },
+      h('span', { class: 'ready-meta' }, b.meta),
+      h('strong', {}, b.title),
+      h('span', { class: 'ready-price' }, 'From ', h('b', {}, usd(fromPrice(b))), ' per person')),
+    h('span', { class: 'ready-go' }, 'Book now', svg(ICON.arrow)));
+}
+
+function viewBook(current) {
+  navTrip = current && current.length === 1 ? current[0].id : null;
+  const tailor = JOURNEYS.filter(j => !bookableBySlug(slugOf(j)));
+  const up = current && current[0];
+  render(
+    h('main', { class: 'main book' },
+      h('div', { class: 'book-top' },
+        h('img', { class: 'book-mark', src: img('mark-gold'), alt: BRAND.name }),
+        guestMode ? h('a', { class: 'book-signin', href: '#/signin' }, 'Sign in')
+          : bellButton('#/updates')),
+      h('p', { class: 'eyebrow' }, 'Book your journey'),
+      h('h1', { class: 'explore-title' }, 'Where to next?'),
+      h('p', { class: 'muted', style: 'margin-top:10px' }, 'Choose a journey, pick your hotels and reserve it in minutes. Your advisor handles every detail from there.'),
+
+      up ? h('a', { class: 'upnext', href: '#/trips' },
+        photo(up.cover_image, up.title || 'Your trip', 'upnext-ph'),
+        h('span', { class: 'day-text' },
+          h('span', { class: 'day-date' }, up.status === 'proposal' ? 'Your proposal' : 'Your upcoming trip'),
+          h('span', { class: 'day-title' }, up.title || 'Your trip'),
+          h('span', { class: 'muted small' }, up.dates_text || 'Open your itinerary')),
+        h('span', { class: 'day-go' }, svg(ICON.chev))) : null,
+
+      h('section', { class: 'block' },
+        h('h2', { class: 'section-title' }, 'Ready to book'),
+        h('div', { class: 'stack', style: 'gap:16px' }, BOOKABLE.map(readyCard))),
+
+      h('section', { class: 'block' },
+        h('h2', { class: 'section-title' }, 'How booking works'),
+        h('ol', { class: 'how' },
+          [['compass', 'Choose', 'Your journey, hotels and month'],
+           ['lock', 'Reserve', usd(DEPOSIT_PER_PERSON) + ' deposit per person, paid securely'],
+           ['cal', 'Travel', 'Your itinerary and documents live here']].map(([i, a, b]) =>
+            h('li', {}, h('span', { class: 'list-icon' }, svg(ICON[i])), h('strong', {}, a), h('span', {}, b))))),
+
+      h('section', { class: 'block' },
+        h('h2', { class: 'section-title' }, 'Tailor-made journeys'),
+        h('p', { class: 'muted', style: 'margin:-2px 0 14px' }, 'Tell us your dates and we send a proposal you can accept and pay for here.'),
+        h('div', { class: 'jrow' }, tailor.map((j, k) => journeyCard(j, k, 'row'))),
+        h('a', { class: 'empty-link', href: '#/home/plan' }, 'Search all journeys', svg(ICON.chev))),
+
+      h('a', { class: 'custom-cta', href: '#/request' },
+        h('span', { class: 'day-text' }, h('span', { class: 'day-title' }, 'Somewhere else in mind?'), h('span', { class: 'muted small' }, 'Tell us about a trip of your own. Your advisor takes it from there.')),
+        h('span', { class: 'arrow-btn' }, svg(ICON.arrow))),
+      accountFooter(36)),
+    bookNav());
+}
+
+function viewBookJourney(slug) {
+  const b = bookableBySlug(slug);
+  if (!b) { location.hash = '#/'; return; }
+  let col = b.collections.find(c => c.recommended) || b.collections[0];
+  let travelers = 2;
+  let showAll = false;
+
+  // Collections
+  const colBox = h('div', { class: 'collections', role: 'radiogroup', 'aria-label': 'Hotel collection' });
+  const drawCols = () => colBox.replaceChildren(...b.collections.map(c => h('button', {
+    type: 'button', role: 'radio', class: 'coll' + (c === col ? ' on' : ''), 'aria-checked': String(c === col),
+    onclick: () => { col = c; drawCols(); drawSummary(); } },
+    h('span', { class: 'coll-head' },
+      h('span', { class: 'coll-radio', 'aria-hidden': 'true' }, svg(ICON.check)),
+      h('span', { class: 'coll-title' }, h('span', { class: 'coll-name' }, c.name), c.recommended ? h('span', { class: 'coll-rec' }, 'Most popular') : null),
+      h('span', { class: 'coll-price' }, usd(perPerson(c, travelers)), h('small', {}, travelers <= 1 ? 'solo' : 'per person'))),
+    h('span', { class: 'coll-note' }, c.note),
+    h('span', { class: 'coll-hotels' }, c.hotels.map(([city, name, pic]) =>
+      h('span', { class: 'coll-hotel' }, photo(pic, name, 'fill'), h('span', { class: 'coll-hcap' }, h('em', {}, city), name)))))));
+
+  // Travelers stepper
+  const count = h('strong', { class: 'step-n', 'aria-live': 'polite' });
+  const minus = h('button', { type: 'button', class: 'step-b', 'aria-label': 'Fewer travelers', onclick: () => setT(travelers - 1) }, '−');
+  const plus = h('button', { type: 'button', class: 'step-b', 'aria-label': 'More travelers', onclick: () => setT(travelers + 1) }, '+');
+  const setT = n => { travelers = Math.max(1, Math.min(MAX_TRAVELERS, n)); drawCols(); drawSummary(); };
+  const stepper = h('div', { class: 'stepper' }, minus, count, plus);
+
+  const month = h('select', { id: 'bk-month' }, h('option', { value: '' }, 'Select'), ...b.months.map(m => h('option', {}, m)));
+  const name = input('bk-name', 'Full name', 'text', { autocomplete: 'name', maxlength: '120' });
+  const email = input('bk-email', 'Email', 'email', { autocomplete: 'email', value: sessionEmail || '' });
+  const phone = input('bk-phone', 'Mobile (for trip updates)', 'tel', { autocomplete: 'tel', maxlength: '40' });
+  const notes = h('textarea', { id: 'bk-notes', maxlength: '1000', placeholder: 'Optional: preferred dates, celebrations, room or dietary needs' });
+  const status = statusLine();
+
+  // Summary
+  const sum = h('div', { class: 'summary' });
+  const barTotal = h('span', { class: 'bar-total' });
+  const payBtn = h('button', { class: 'btn gold', type: 'submit' });
+  const drawSummary = () => {
+    count.textContent = String(travelers);
+    minus.disabled = travelers <= 1; plus.disabled = travelers >= MAX_TRAVELERS;
+    const pp = perPerson(col, travelers), total = pp * travelers, dep = DEPOSIT_PER_PERSON * travelers;
+    const row = (a, v, cls) => h('div', { class: 'sum-row' + (cls ? ' ' + cls : '') }, h('span', {}, a), h('span', {}, v));
+    sum.replaceChildren(
+      row(b.title, ''),
+      row(col.name + ' collection', usd(pp) + (travelers <= 1 ? ' solo' : ' × ' + travelers)),
+      row('Journey total (from)', usd(total), 'strong'),
+      row('Deposit today', usd(dep), 'gold'),
+      row('Balance', 'Due 60 days before travel', 'small'));
+    barTotal.replaceChildren(h('small', {}, 'Deposit today'), h('b', {}, usd(dep)));
+    payBtn.replaceChildren(svg(ICON.lock), 'Reserve & pay ' + usd(dep) + ' deposit');
+  };
+  drawSummary(); drawCols();
+
+  const form = h('form', { class: 'stack', style: 'gap:18px', novalidate: true, onsubmit: async e => {
+    e.preventDefault();
+    const em = email.el.value.trim();
+    if (!month.value) { setStatus(status, 'Please choose your travel month.', true); month.focus(); return; }
+    if (!name.el.value.trim()) { setStatus(status, 'Please add the lead traveler’s full name.', true); return; }
+    if (!emailOk(em)) { setStatus(status, 'Please enter a valid email for your confirmation.', true); return; }
+    const pp = perPerson(col, travelers);
+    const deposit = DEPOSIT_PER_PERSON * travelers;
+    busy(payBtn, true, 'Opening secure checkout…');
+    lastBooking = { b, col, travelers, month: month.value, deposit, total: pp * travelers, email: em };
+    // Record the booking for the advisor first; the checkout opens either way.
+    await submitTripRequest({
+      journey: b.title + ' — ' + col.name, destination: 'Italy', dates: month.value,
+      adults: travelers, children: 0, budget: usd(pp) + ' pp (' + (travelers <= 1 ? 'solo' : 'sharing') + '), total from ' + usd(pp * travelers),
+      occasion: 'Booked in app — deposit ' + usd(deposit),
+      notes: ['BOOKING: ' + col.name + ' collection, ' + travelers + ' traveler(s), ' + month.value + '. Deposit checkout opened in app.', notes.value.trim()].filter(Boolean).join('\n'),
+      name: name.el.value.trim(), email: em, phone: phone.el.value.trim(), contact_via: 'Email' }).catch(() => null);
+    openInApp(safeLink(col.pay));
+    lastRequestEmail = em; tripsCache = null;
+    location.hash = '#/book/' + b.slug + '/done';
+  } },
+    h('div', { class: 'row2' },
+      h('div', { class: 'stack', style: 'gap:8px' }, h('span', { class: 'field-label' }, 'Travelers'), stepper),
+      field('bk-month', 'Travel month', month)),
+    h('p', { class: 'note left' }, 'One traveler books a private room at the solo price. Groups of 3 to 5 share rooms; we confirm the exact room setup with you.'),
+    h('h2', { class: 'section-title', style: 'margin-top:10px' }, 'Lead traveler'),
+    name, email, phone,
+    field('bk-notes', 'Anything we should know?', notes),
+    h('h2', { class: 'section-title', style: 'margin-top:10px' }, 'Your booking'),
+    sum,
+    payBtn, status,
+    h('p', { class: 'note' }, 'You pay on our secure payment page. We never ask for card details in the app, by email or by phone. If we can’t confirm your trip at the price shown, your deposit is refunded in full.'));
+
+  const dayList = h('div', { class: 'bdays' });
+  const drawDays = () => {
+    const list = showAll ? b.days : b.days.slice(0, 4);
+    dayList.replaceChildren(...list.map(([city, t, d, pic], i) => h('div', { class: 'bday' },
+      photo(pic, t, 'bday-ph'),
+      h('div', { class: 'bday-text' }, h('span', { class: 'day-date' }, 'Day ' + (i + 1) + ' · ' + city), h('strong', {}, t), h('span', {}, d)))),
+      showAll ? '' : h('button', { type: 'button', class: 'btn ghost', onclick: () => { showAll = true; drawDays(); } }, 'Show all ' + b.days.length + ' days', svg(ICON.down)));
+  };
+  drawDays();
+
+  render(
+    h('main', { class: 'main flush' },
+      h('header', { class: 'hero jhero bhero' },
+        photo(b.cover, b.title, 'fill'),
+        h('div', { class: 'shade' }),
+        h('a', { class: 'round-back', href: '#/', 'aria-label': 'Back', onclick: e => { if (history.length > 1) { e.preventDefault(); history.back(); } } }, svg(ICON.back)),
+        heartBtn(b.site, b.title, 'round'),
+        h('div', { class: 'hero-text glass' },
+          h('p', { class: 'hero-hi' }, b.meta),
+          h('h1', { class: 'hero-title' }, b.title),
+          h('p', { class: 'hero-meta' }, 'From ' + usd(fromPrice(b)) + ' per person · ' + usd(DEPOSIT_PER_PERSON) + ' deposit to reserve'))),
+      h('div', { class: 'pad' },
+        h('p', { class: 'lead' }, b.tagline),
+        h('div', { class: 'gallery', role: 'list', 'aria-label': 'Photos' }, b.gallery.map(([src, cap]) =>
+          h('figure', { class: 'gal', role: 'listitem' }, photo(src, cap, 'fill'), h('figcaption', {}, cap)))),
+
+        h('section', { class: 'block' },
+          h('h2', { class: 'section-title' }, 'Your route'),
+          h('div', { class: 'cities' }, b.cities.map(([c, n, pic]) => h('div', { class: 'city' }, photo(pic, c, 'fill'), h('div', { class: 'shade' }), h('span', {}, h('small', {}, n), c))))),
+
+        h('section', { class: 'block' },
+          h('h2', { class: 'section-title' }, 'Day by day'), dayList),
+
+        h('section', { class: 'block' },
+          h('h2', { class: 'section-title' }, 'Included'),
+          h('ul', { class: 'incl' }, b.includes.map(x => h('li', {}, svg(ICON.check), x))),
+          h('p', { class: 'muted small', style: 'margin-top:10px' }, 'Not included: ' + b.excludes)),
+
+        h('section', { class: 'block', id: 'bk-hotels' },
+          h('h2', { class: 'section-title' }, 'Choose your hotels'),
+          colBox,
+          h('p', { class: 'muted small', style: 'margin-top:10px' }, 'Hotels shown or similar, depending on availability. Prices from, per person, for 2027.')),
+
+        h('section', { class: 'block', id: 'bk-form' },
+          h('h2', { class: 'section-title' }, 'Reserve your journey'),
+          form),
+        b.pdf ? h('button', { type: 'button', class: 'empty-link', style: 'margin-top:22px', onclick: () => openInApp(b.pdf) }, 'Download the full itinerary (PDF)', svg(ICON.chev)) : null),
+      h('div', { class: 'bookbar' },
+        barTotal,
+        h('button', { type: 'button', class: 'btn gold', onclick: () => document.getElementById('bk-form').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' }) }, 'Reserve'))),
+    bookNav());
+
+  // Hide the floating bar once the booking form is on screen.
+  const bar = root.querySelector('.bookbar'), target = document.getElementById('bk-form');
+  if (bar && target && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([en]) => bar.classList.toggle('hide', en.isIntersecting || en.boundingClientRect.top < 0)).observe(target);
+  }
+}
+
+function viewBooked(slug) {
+  const k = lastBooking, b = (k && k.b) || bookableBySlug(slug);
+  if (!b) { location.hash = '#/'; return; }
+  render(h('main', { class: 'main' },
+    h('span', { class: 'list-icon big' }, svg(ICON.check)),
+    h('p', { class: 'eyebrow', style: 'margin-top:18px' }, 'Almost there'),
+    h('h1', { style: 'margin-top:8px' }, 'Complete your deposit'),
+    h('p', { class: 'muted', style: 'margin-top:12px' }, 'We opened our secure payment page. ' + (k ? 'Set travelers to ' + k.travelers + ' and pay ' + usd(k.deposit) + ' to hold your ' + b.title + ' journey.' : 'Pay your deposit there to hold your journey.')),
+    k ? h('div', { class: 'summary', style: 'margin-top:22px' },
+      ...[[b.title, k.month], [k.col.name + ' collection', k.travelers + (k.travelers === 1 ? ' traveler' : ' travelers')], ['Deposit', usd(k.deposit)], ['Journey total (from)', usd(k.total)]]
+        .map(([a, v]) => h('div', { class: 'sum-row' }, h('span', {}, a), h('span', {}, v)))) : null,
+    h('section', { class: 'block' },
+      h('h2', { class: 'section-title' }, 'What happens next'),
+      h('ol', { class: 'steps' }, [['Pay your deposit', 'On the secure payment page. You get a receipt by email.'],
+        ['We confirm within one business day', 'Hotels, trains and guides for your dates, or a full refund if we can’t.'],
+        ['Your trip appears in the app', 'Day-by-day itinerary, tickets and payments, all under Itinerary.']].map(([a, c]) => h('li', {}, h('strong', {}, a), h('span', {}, c))))),
+    h('div', { class: 'stack', style: 'margin-top:26px' },
+      k ? h('button', { class: 'btn gold', type: 'button', onclick: () => openInApp(safeLink(k.col.pay)) }, svg(ICON.lock), 'Open secure checkout again') : null,
+      guestMode ? h('button', { class: 'btn ghost', type: 'button', onclick: () => viewSignUp(lastRequestEmail) }, 'Create an account to follow your trip')
+        : h('a', { class: 'btn ghost', href: '#/trips' }, 'Go to my trips'),
+      h('a', { class: 'empty-link', href: '#/home/contact' }, 'Questions? Message Jordan', svg(ICON.chev)))),
+    bookNav());
+}
+
 // ---------- Router ----------
 let tripsCache = null;
 let pastTrips = [];
@@ -1681,6 +1921,7 @@ function sampleRoute(parts) {
 }
 // The tabs shown when there is no current trip (also used when exploring without an account).
 function bookingRoute(parts) {
+  if (parts[0] === 'book') return parts[2] === 'done' ? viewBooked(parts[1]) : viewBookJourney(parts[1]);
   if (parts[0] === 'journey') return viewJourney(parts[1]);
   if (parts[1] === 'sent') return viewRequestSent();
   return viewRequest(parts[1]);
@@ -1700,13 +1941,14 @@ async function route() {
   const session = await getSession();
   if (!session) {
     tripsCache = null;
-    guestMode = ['explore', 'home', 'journey', 'request', 'updates'].includes(parts[0]);
+    guestMode = parts[0] !== 'signin';
     sessionEmail = ''; requestsCache = [];
     if (parts[0] === 'updates') { updatesCache = allUpdates([], []); return viewUpdates(updatesCache); }
-    if (parts[0] === 'explore') return viewNoTrip([], true);
+    if (parts[0] === 'explore' || parts[0] === 'trips') return viewNoTrip([], true);
     if (parts[0] === 'home') return homeTab(parts[1]) || viewNoTrip([], true);
-    if (parts[0] === 'journey' || parts[0] === 'request') return bookingRoute(parts);
-    viewSignIn(); return;
+    if (['journey', 'request', 'book'].includes(parts[0])) return bookingRoute(parts);
+    if (parts[0] === 'signin') { viewSignIn(); return; }
+    return viewBook(null);
   }
   guestMode = false;
   sessionEmail = (session.user && session.user.email) || '';
@@ -1732,15 +1974,16 @@ async function route() {
   updatesCache = allUpdates([...current, ...pastTrips], requestsCache);
   if (parts[0] === 'updates') { navTrip = current.length === 1 ? current[0].id : null; return viewUpdates(updatesCache); }
   if (parts[0] === 'account' && parts[1] === 'delete') return viewDeleteAccount();
-  if (parts[0] === 'explore') { location.hash = '#/'; return; }
+  if (parts[0] === 'explore' || parts[0] === 'signin') { location.hash = '#/'; return; }
   if (parts[0] === 'home' && homeTab(parts[1])) return;
-  if (parts[0] === 'journey' || parts[0] === 'request') return bookingRoute(parts);
+  if (['journey', 'request', 'book'].includes(parts[0])) return bookingRoute(parts);
   if (parts[0] === 'trip') {
     const t = trips.find(x => String(x.id) === parts[1]);
     if (!t) { location.hash = '#/'; return; }
     return tripRoute(t, parts);
   }
   navTrip = null;
+  if (parts[0] !== 'trips') return viewBook(current);
   if (current.length === 0) return viewNoTrip(pastTrips, false);
   if (current.length === 1) return viewTrip(current[0]);
   return viewTrips(current);
@@ -1752,7 +1995,6 @@ window.addEventListener('hashchange', route);
     const c = await sb();
     c.auth.onAuthStateChange((evt) => { if (evt === 'SIGNED_IN' || evt === 'SIGNED_OUT') { tripsCache = null; route(); } });
   }
-  if (DEMO && !location.hash) { viewSignIn(); return; }
   route();
 })();
 

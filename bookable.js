@@ -52,7 +52,7 @@ export const BOOKABLE = [{
     { key: 'luxury', name: 'Luxury', note: 'Our most special 5★ stays · fully private guided visits', shared: 6490, solo: 11490,
       hotels: [['Rome', 'Singer Palace Hotel', P + 'hotel-rome-singer-palace.jpg'], ['Florence', 'The Place Firenze', P + 'hotel-florence-the-place.jpg'], ['Venice', 'Nolinski Venezia', P + 'hotel-venice-nolinski.jpg']] }],
   months: ['March 2027', 'April 2027', 'May 2027', 'June 2027', 'July 2027', 'August 2027', 'September 2027', 'October 2027', 'November 2027'],
-  pdf: 'https://files.leadconnectorhq.com/file/6b2031b2f5ee3737d2c5633e/rome-florence-venice-2027-elite-luxury-travel.pdf'
+  pdf: 'https://files.leadconnectorhq.com/file/6b2962ad8f69007a71d8e4eb/rome-florence-venice-2027-elite-luxury-travel.pdf'
 }];
 
 export const bookableBySlug = s => BOOKABLE.find(b => b.slug === s || b.site === s);

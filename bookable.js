@@ -1,6 +1,6 @@
 // Journeys clients can book and pay for straight away in the app.
 // Prices are per person in USD for 2027 travel (land journey; flights not included).
-// Deposit is paid on our secure GHL/Stripe payment page; the app never sees card details.
+// Clients reserve with no payment; payments go to the hotels and partners (via Fora) after confirmation.
 const P = 'icons/j/';
 
 export const DEPOSIT_PER_PERSON = 500;
@@ -46,13 +46,10 @@ export const BOOKABLE = [{
     ['Venice', 'Depart Venice', 'Private transfer to Venice Marco Polo airport for your flight home.', P + 'venice-gondola.jpg']],
   collections: [
     { key: 'classic', name: 'Classic', note: 'Comfortable, well-located 4★ hotels · small-group guided visits', shared: 2890, solo: 4990,
-      pay: 'https://link.fastpaydirect.com/payment-link/6b2031510fe1722e06c89461',
       hotels: [['Rome', 'Leon’s Place Hotel', P + 'hotel-rome-leons-place.jpg'], ['Florence', 'Rivoli Boutique Hotel', P + 'hotel-florence-rivoli.jpg'], ['Venice', 'Ca’ Pisani Hotel', P + 'hotel-venice-ca-pisani.jpg']] },
     { key: 'signature', name: 'Signature', note: 'Boutique 4★ hotels in the heart of each city · small-group and private visits', shared: 3990, solo: 6990, recommended: true,
-      pay: 'https://link.fastpaydirect.com/payment-link/6b2031120fe1722e06c8945d',
       hotels: [['Rome', 'Hotel Chapter Roma', P + 'hotel-rome-chapter-roma.jpg'], ['Florence', 'FH55 Hotel Calzaiuoli', P + 'hotel-florence-fh55-calzaiuoli.jpg'], ['Venice', 'Splendid Venice', P + 'hotel-venice-splendid.jpg']] },
     { key: 'luxury', name: 'Luxury', note: 'Our most special 5★ stays · fully private guided visits', shared: 6490, solo: 11490,
-      pay: 'https://link.fastpaydirect.com/payment-link/6b2031730fe1722e06c89463',
       hotels: [['Rome', 'Singer Palace Hotel', P + 'hotel-rome-singer-palace.jpg'], ['Florence', 'The Place Firenze', P + 'hotel-florence-the-place.jpg'], ['Venice', 'Nolinski Venezia', P + 'hotel-venice-nolinski.jpg']] }],
   months: ['March 2027', 'April 2027', 'May 2027', 'June 2027', 'July 2027', 'August 2027', 'September 2027', 'October 2027', 'November 2027'],
   pdf: 'https://files.leadconnectorhq.com/file/6b2031b2f5ee3737d2c5633e/rome-florence-venice-2027-elite-luxury-travel.pdf'

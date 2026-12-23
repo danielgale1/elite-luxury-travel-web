@@ -196,6 +196,17 @@ SAMPLE[0].days.forEach(d => { if (CONF[d.stay]) d.stay_conf = CONF[d.stay]; });
 
 // Trip requests sent from the app ("Request this journey" / "Plan a custom trip").
 // They go to Jordan, who replies with a proposal that appears in the app.
+// Sends each reservation / trip request to GoHighLevel (contact + alert email to office@ and Jordan).
+const GHL_HOOK = 'https://services.leadconnectorhq.com/hooks/uB60IOX132g3NO1yqbcP/webhook-trigger/785e42c4-18db-4782-b63f-65f1f66f7802';
+export async function notifyOffice(data) {
+  if (DEMO) return;
+  try {
+    const full = (data.name || '').trim(); const sp = full.indexOf(' ');
+    await fetch(GHL_HOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+      body: JSON.stringify({ first_name: sp > 0 ? full.slice(0, sp) : full, last_name: sp > 0 ? full.slice(sp + 1) : '', source: 'Elite Luxury Travel app', ...data }) });
+  } catch (e) { /* the request is already saved in Supabase */ }
+}
+
 export async function submitTripRequest(req) {
   if (DEMO) { if (window.__P && window.__P.request) window.__P.request(req); return { ok: true }; }
   const c = await sb();

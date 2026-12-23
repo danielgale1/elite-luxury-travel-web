@@ -1,7 +1,7 @@
 import { BRAND, JOURNEYS } from './config.js';
 import { wxIcon, wxKind } from './wxicons.js';
 import { BOOKABLE, bookableBySlug, perPerson, fromPrice, MAX_TRAVELERS } from './bookable.js';
-import { DEMO, getSession, sendCode, verifyCode, signOut, myTrips, safeLink, sb, myReview, submitReview, signInPassword, signUpPassword, verifySignupCode, resendSignupCode, sendResetCode, setNewPassword, deleteAccount, sampleTrip, submitTripRequest, myRequests, demoPaid } from './data.js';
+import { DEMO, getSession, sendCode, verifyCode, signOut, myTrips, safeLink, sb, myReview, submitReview, signInPassword, signUpPassword, verifySignupCode, resendSignupCode, sendResetCode, setNewPassword, deleteAccount, sampleTrip, submitTripRequest, myRequests, demoPaid, notifyOffice } from './data.js';
 
 const root = document.getElementById('app');
 // Image paths (the single-file preview swaps in embedded copies).
@@ -1242,6 +1242,7 @@ function viewRequest(slug) {
       budget: budget.value, occasion: occasion.value, notes: notes.value.trim(),
       name: name.el.value.trim(), email: em, phone: phone.el.value.trim(), contact_via: via });
     if (!r.ok) { busy(btn, false, 'Send request'); setStatus(status, 'We couldn’t send your request. Please check your connection and try again.', true); return; }
+    notifyOffice({ type: 'request', name: name.el.value.trim(), email: em, phone: phone.el.value.trim(), journey: jj ? jj.title : ('Custom trip: ' + where.value.trim()), collection: budget.value, travelers: String(Math.max(1, parseInt(adults.value, 10) || 1)) + ' adults, ' + String(Math.max(0, parseInt(kids.value, 10) || 0)) + ' children', month: flexible ? when.value.trim() : picked, price_per_person: budget.value, total_from: 'Proposal needed', notes: [occasion.value, notes.value.trim()].filter(Boolean).join(' · ') });
     lastRequestEmail = em; tripsCache = null;
     location.hash = '#/request/sent';
   } },
@@ -1812,6 +1813,7 @@ function viewBookJourney(slug) {
       notes: ['BOOKING: ' + col.name + ' collection, ' + travelers + ' traveler(s), ' + month.value + '. Reserved in app, no payment taken.', notes.value.trim()].filter(Boolean).join('\n'),
       name: name.el.value.trim(), email: em, phone: phone.el.value.trim(), contact_via: 'Email' }).catch(() => null);
     if (!rq || !rq.ok) { busy(payBtn, false, ''); drawSummary(); setStatus(status, 'We couldn’t send your reservation. Please check your connection and try again.', true); return; }
+    notifyOffice({ type: 'reservation', name: name.el.value.trim(), email: em, phone: phone.el.value.trim(), journey: b.title, collection: col.name, travelers: String(travelers), month: month.value, price_per_person: usd(pp) + (travelers <= 1 ? ' (solo)' : ''), total_from: usd(pp * travelers), notes: notes.value.trim() });
     lastRequestEmail = em; tripsCache = null;
     location.hash = '#/book/' + b.slug + '/done';
   } },
